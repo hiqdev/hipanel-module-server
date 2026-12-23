@@ -161,3 +161,30 @@ test("two NICs swap their switch ports in one save @hipanel-module-server @admin
   await assignForm.save({ net_port: second, net2_port: first });
   await seePorts(second, first);
 });
+
+test("two servers swap their switch ports in one save @hipanel-module-server @admin", async ({ page }) => {
+  const assignForm = new AssignHubsForm(page);
+  const [first, second] = [assignForm.fakePort(), assignForm.fakePort()];
+  const serverNames = [
+    (await assignForm.createTestServer()).serverName,
+    (await assignForm.createTestServer()).serverName,
+  ];
+  const saveInBulk = async (assigns: AssignHubs[]) => {
+    await assignForm.gotoBulkAssignHubPage(serverNames);
+    await assignForm.fill(assigns);
+    await assignForm.form.submit();
+    await assignForm.seeSuccessAlert();
+  };
+  const seePorts = async (...ports: string[]) => {
+    await assignForm.gotoBulkAssignHubPage(serverNames);
+    for (const [i, port] of ports.entries()) {
+      await expect(page.locator(`#assignhubsform-${i}-net_port`)).toHaveValue(port);
+    }
+  };
+
+  await saveInBulk([{ net_id: "TEST-SW-05", net_port: first }, { net_id: "TEST-SW-05", net_port: second }]);
+  await seePorts(first, second);
+
+  await saveInBulk([{ net_port: second }, { net_port: first }]);
+  await seePorts(second, first);
+});

@@ -286,6 +286,10 @@ class AssignHubsForm extends Device
             return;
         }
 
+        if ($this->isLeftBySubmittedForm($binding, (array)Yii::$app->request->post($this->formName(), []))) {
+            return;
+        }
+
         $params = [
             'switch' => $binding->switch_name ?? null,
             'port' => $binding->port ?? null,
@@ -312,6 +316,29 @@ class AssignHubsForm extends Device
         }
 
         $this->addError($attribute, $message);
+    }
+
+    /**
+     * @param array<array<string, mixed>> $rows the devices of the submitted form
+     */
+    public function isLeftBySubmittedForm(Binding $binding, array $rows): bool
+    {
+        foreach ($rows as $row) {
+            if ((string)($row['id'] ?? '') !== (string)$binding->base_device_id) {
+                continue;
+            }
+            foreach ($row as $attribute => $value) {
+                if (str_ends_with($attribute, '_port')
+                    && trim((string)$value) === (string)$binding->port
+                    && (string)($row[substr($attribute, 0, -5) . '_id'] ?? '') === (string)$binding->switch_id) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     private function findReverseBinding(int $hubId): ?Binding
