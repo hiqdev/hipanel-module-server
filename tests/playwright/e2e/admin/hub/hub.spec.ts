@@ -1,4 +1,5 @@
-import { test } from "@hipanel-core/fixtures";
+import fs from "node:fs";
+import { expect, test } from "@hipanel-core/fixtures";
 import { faker } from "@faker-js/faker";
 import HubPage from "@hipanel-module-server/pages/HubPage";
 import { Hub } from "@hipanel-module-server/types";
@@ -42,6 +43,21 @@ test("Test hub pages @hipanel-module-server @admin", async ({ page }) => {
     await hubPage.gotoIndexPage();
     await hubPage.gotoUpdate(hubName);
     await hubPage.update(updateHubTestData);
+  });
+
+  await test.step("export has the notes @hipanel-module-server @admin", async () => {
+    await page.goto(`/server/hub/index?HubSearch[name_ilike]=${hubName}`);
+    await page.locator("#export-btn").click();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.locator('a:has-text("CSV")').click(),
+    ]);
+    const csv = fs.readFileSync(await download.path(), "utf8");
+
+    expect(csv).toContain("Client Note");
+    expect(csv).toContain("Internal Note");
+    expect(csv).toContain(hubName);
+    expect(csv).toContain(updateHubTestData.note);
   });
 
   await test.step("delete hub @hipanel-module-server @admin", async () => {
