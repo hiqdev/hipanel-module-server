@@ -103,7 +103,7 @@ class ConnectedDevices extends Widget
             'device' => $binding->base_device_name,
             'no' => $no,
         ]);
-        $route = $isHub ? '@hub/assign-hubs' : '@server/assign-hubs';
+        $route = $isHub ? '@hub/view' : '@server/view';
 
         return Html::a(Html::encode($text), [$route, 'id' => $binding->base_device_id]);
     }

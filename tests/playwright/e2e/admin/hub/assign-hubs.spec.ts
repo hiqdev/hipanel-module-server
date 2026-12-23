@@ -119,7 +119,7 @@ test("Switches never offer a PDU and a taken port names its holder @hipanel-modu
   await test.step("Connected to this device lists the links stored on other devices", async () => {
     const connected = page.locator("table.connected-devices");
     await expect(connected.locator("tr", { hasText: "Socket 1" })).toHaveText(`Socket 1 ← ${c} (Power 1)`);
-    await expect(connected.getByRole("link", { name: `${c} (Power 1)` })).toHaveAttribute("href", /\/server\/hub\/assign-hubs\?id=\d+/);
+    await expect(connected.getByRole("link", { name: `${c} (Power 1)` })).toHaveAttribute("href", /\/server\/hub\/view\?id=\d+/);
 
     await hubPage.gotoIndexPage();
     await hubPage.gotoView(a);
