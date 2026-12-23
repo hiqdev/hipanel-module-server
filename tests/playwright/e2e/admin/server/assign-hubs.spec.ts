@@ -141,3 +141,23 @@ test("assign hubs @hipanel-module-server @admin", async ({ page }) => {
     await hubPage.delete(pduName);
   });
 });
+
+test("two NICs swap their switch ports in one save @hipanel-module-server @admin", async ({ page }) => {
+  await page.goto("/server/server/index");
+  const assignForm = new AssignHubsForm(page);
+  const [first, second] = [assignForm.fakePort(), assignForm.fakePort()];
+  const { serverName } = await assignForm.createTestServer();
+  const seePorts = async (nic1: string, nic2: string) => {
+    const row = (name: string) => page.getByRole("row").filter({ has: page.getByRole("cell", { name, exact: true }) });
+    await expect(row("NIC 1")).toContainText(`TEST-SW-05 port ${nic1}`);
+    await expect(row(`NIC 2 (via ${serverName}nic2)`)).toContainText(`TEST-SW-05 port ${nic2}`);
+  };
+
+  await assignForm.gotoAssignHubPage(serverName);
+  await assignForm.save({ net_id: "TEST-SW-05", net_port: first, net2_id: "TEST-SW-05", net2_port: second });
+  await seePorts(first, second);
+
+  await assignForm.gotoAssignHubPage(serverName);
+  await assignForm.save({ net_port: second, net2_port: first });
+  await seePorts(second, first);
+});
