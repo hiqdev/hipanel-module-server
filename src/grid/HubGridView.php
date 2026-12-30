@@ -39,6 +39,7 @@ class HubGridView extends BoxedGridView
         $consumptionConfigurator = Yii::$container->get(ConsumptionConfigurator::class);
         $consumptionColumns = $consumptionConfigurator->getColumnsWithLabels('switch');
         $columns = ResourceHelper::buildGridColumns($consumptionColumns, date("Y-m"));
+        $canSeeNotes = Yii::$app->user->can('hub.update'); // as HubMainColumn shows them
         $extraColumns = [];
         foreach (['snmp_version_id', 'digit_capacity_id', 'nic_media'] as $attribute) {
             $extraColumns[$attribute] = [
@@ -122,7 +123,20 @@ class HubGridView extends BoxedGridView
                 'attribute' => 'name',
                 'filterAttribute' => 'name_ilike',
                 'note' => 'note',
-                'exportedColumns' => ['tags', 'switch'],
+                'exportedColumns' => array_filter([
+                    'tags',
+                    'switch',
+                    $canSeeNotes ? 'export_note' : null,
+                    $canSeeNotes ? 'export_internal_note' : null,
+                ]),
+            ],
+            'export_note' => [
+                'label' => Yii::t('hipanel:server:hub', 'Client Note'),
+                'value' => static fn(Hub $hub): string => $hub->note ?? '',
+            ],
+            'export_internal_note' => [
+                'label' => Yii::t('hipanel:server:hub', 'Internal Note'),
+                'value' => static fn(Hub $hub): string => $hub->label ?? '',
             ],
             'state_label' => [
                 'attribute' => 'state_label',
