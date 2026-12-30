@@ -39,6 +39,15 @@ export default class AssignHubsForm {
     }
   }
 
+  async gotoBulkAssignHubPage(serverNames: string[]) {
+    await this.page.goto(`/server/server/index?ServerSearch[name_inilike]=${serverNames.join(",")}`);
+    await this.index.hasRowsOnTable(serverNames.length);
+    await this.index.chooseRangeOfRowsOnTable(1, serverNames.length);
+    const dropdown = await this.index.bulkActions.dropdown("Basic actions");
+    await dropdown.getByText("Assign hubs").click();
+    await expect(this.page.locator("#assign-hubs-form")).toBeVisible();
+  }
+
   async gotoServerViewPage(serverName: string) {
     if (!this.page.url().includes("view?id=")) {
       await this.page.goto("index");
@@ -48,8 +57,7 @@ export default class AssignHubsForm {
   }
 
   async fill(assigns: AssignHubs[]) {
-    for (const assign of assigns) {
-      let idx = 0;
+    for (const [idx, assign] of assigns.entries()) {
       for (const [key, value] of Object.entries(assign)) {
         const inputSelector = `#assignhubsform-${idx}-${key}`;
         const isPresent = await this.view.isVisible(inputSelector);
@@ -77,7 +85,6 @@ export default class AssignHubsForm {
           }
         }
       }
-      idx++;
     }
   }
 
