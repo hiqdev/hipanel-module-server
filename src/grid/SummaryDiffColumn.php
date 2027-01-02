@@ -26,7 +26,6 @@ class SummaryDiffColumn extends DataColumn
         'language' => 'eng',
         'lineNumbers' => false,
         'spacesToNbsp' => true,
-        'resultForIdenticals' => true,
         'wrapperClasses' => ['diff-wrapper'],
     ];
 

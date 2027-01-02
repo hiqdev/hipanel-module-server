@@ -47,7 +47,7 @@
         "hiqdev/hipanel-module-client": "<2.0 || dev-master",
         "hiqdev/hipanel-module-finance": "<2.0 || dev-master",
         "omnilight/yii2-bootstrap-daterangepicker": "*",
-        "jfcherng/php-diff": "v6.x-dev"
+        "jfcherng/php-diff": "^7.0.5"
     },
     "require-dev": {
         "hiqdev/hidev-php": "dev-master",
